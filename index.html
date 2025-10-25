@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control de Reparaciones</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: var(--secondary-color);
+        }
+        
+        .section {
+            display: none;
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #d35400;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table th, table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table th {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-reparacion {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .status-reparado {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-entregado {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--dark-color);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            color: white;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.success {
+            background-color: var(--success-color);
+        }
+        
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .refacciones-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .refaccion-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-end;
+        }
+        
+        .refaccion-item .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .refaccion-item button {
+            flex-shrink: 0;
+        }
+        
+        .refacciones-list {
+            margin-top: 10px;
+        }
+        
+        .refaccion-lista-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .refaccion-lista-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <h1>Sistema de Control de Reparaciones</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="clientes">Clientes</a></li>
+                    <li><a href="#" class="nav-link" data-section="cotizaciones">Cotizaciones</a></li>
+                    <li><a href="#" class="nav-link" data-section="reparaciones">Reparaciones</a></li>
+                    <li><a href="#" class="nav-link" data-section="corte-caja">Corte de Caja</a></li>
+                    <li><a href="#" class="nav-link" data-section="finanzas">Finanzas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Sección de Clientes -->
+        <section id="clientes" class="section active">
+            <h2>Registro de Clientes</h2>
+            <div class="card">
+                <h3>Agregar Nuevo Cliente</h3>
+                <form id="form-cliente">
+                    <div class="form-group">
+                        <label for="nombre-cliente">Nombre:</label>
+                        <input type="text" id="nombre-cliente" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono-cliente">Teléfono:</label>
+                        <input type="tel" id="telefono-cliente" required>
+                    </div>
+                    <button type="submit">Registrar Cliente</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>Lista de Clientes</h3>
+                <table id="tabla-clientes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Sección de Cotizaciones -->
+        <section id="cotizaciones" class="section">
+            <h2>Cotizaciones</h2>
+            <div class="card">
+                <h3>Nueva Cotización</h3>
+                <form id="form-cotizacion">
+                    <div class="form-group">
+                        <label for="cliente-cotizacion">Cliente:</label>
+                        <select id="cliente-cotizacion" required>
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha-cotizacion">Fecha de Entrada:</label>
+                        <input type="date" id="fecha-cotizacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-aparato">Tipo de Aparato:</label>
+                        <input type="text" id="tipo-aparato" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="precio-cotizacion">Precio de Cotización:</label>
+                        <input type="number" id="precio-cotizacion" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="autorizacion">Autorización del Cliente:</label>
+                        <select id="autorizacion" required>
+                            <option value="">Seleccione una opción</option>
+                            <option value="si">Sí</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                    <button type="submit">Guardar Cotización</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>Lista de Cotizaciones</h3>
+                <table id="tabla-cotizaciones">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Aparato</th>
+                            <th>Precio</th>
+                            <th>Autorización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Sección de Reparaciones -->
+        <section id="reparaciones" class="section">
+            <h2>Reparaciones</h2>
+            <div class="card">
+                <h3>Nueva Reparación</h3>
+                <form id="form-reparacion">
+                    <div class="form-group">
+                        <label for="cliente-reparacion">Cliente:</label>
+                        <select id="cliente-reparacion" required>
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha-entrada-reparacion">Fecha de Entrada:</label>
+                        <input type="date" id="fecha-entrada-reparacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha-entrega-reparacion">Fecha de Entrega:</label>
+                        <input type="date" id="fecha-entrega-reparacion">
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo-aparato-reparacion">Tipo de Aparato:</label>
+                        <input type="text" id="tipo-aparato-reparacion" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="falla-aparato">Falla del Aparato:</label>
+                        <textarea id="falla-aparato" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="solucion-aparato">Posible Solución:</label>
+                        <textarea id="solucion-aparato"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="status-reparacion">Status:</label>
+                        <select id="status-reparacion" required>
+                            <option value="en reparacion">En Reparación</option>
+                            <option value="reparado">Reparado</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="garantia">Tiempo de Garantía (días):</label>
+                        <input type="number" id="garantia" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="monto-total">Monto Total:</label>
+                        <input type="number" id="monto-total" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="anticipo">Anticipo:</label>
+                        <input type="number" id="anticipo" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="restante">Restante por Pagar:</label>
+                        <input type="number" id="restante" step="0.01" readonly>
+                    </div>
+                    
+                    <!-- Sección de Refacciones -->
+                    <div class="refacciones-section">
+                        <h4>Refacciones Utilizadas</h4>
+                        <div class="refaccion-item">
+                            <div class="form-group">
+                                <label for="nombre-refaccion">Nombre de Refacción:</label>
+                                <input type="text" id="nombre-refaccion">
+                            </div>
+                            <div class="form-group">
+                                <label for="costo-refaccion">Costo:</label>
+                                <input type="number" id="costo-refaccion" step="0.01">
+                            </div>
+                            <button type="button" id="agregar-refaccion" class="btn-warning">Agregar Refacción</button>
+                        </div>
+                        <div class="refacciones-list" id="lista-refacciones">
+                            <!-- Las refacciones agregadas aparecerán aquí -->
+                        </div>
+                    </div>
+                    
+                    <button type="submit">Guardar Reparación</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>Lista de Reparaciones</h3>
+                <table id="tabla-reparaciones">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Aparato</th>
+                            <th>Fecha Entrada</th>
+                            <th>Fecha Entrega</th>
+                            <th>Status</th>
+                            <th>Garantía</th>
+                            <th>Monto Total</th>
+                            <th>Anticipo</th>
+                            <th>Restante</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Sección de Corte de Caja -->
+        <section id="corte-caja" class="section">
+            <h2>Corte de Caja</h2>
+            <div class="card">
+                <h3>Generar Corte de Caja</h3>
+                <div class="form-group">
+                    <label for="fecha-corte">Seleccione la fecha:</label>
+                    <input type="date" id="fecha-corte">
+                </div>
+                <button id="generar-corte">Generar Corte</button>
+                <button id="descargar-excel" class="btn-success">Descargar en Excel</button>
+            </div>
+            
+            <div class="card">
+                <h3>Resumen del Corte</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-cotizaciones">0</div>
+                        <div class="stat-label">Cotizaciones</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-reparaciones">0</div>
+                        <div class="stat-label">Reparaciones</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="ingresos-totales">$0.00</div>
+                        <div class="stat-label">Ingresos Totales</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="ingresos-anticipos">$0.00</div>
+                        <div class="stat-label">Ingresos por Anticipos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gastos-refacciones">$0.00</div>
+                        <div class="stat-label">Gastos en Refacciones</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="ganancia-neta">$0.00</div>
+                        <div class="stat-label">Ganancia Neta</div>
+                    </div>
+                </div>
+                
+                <table id="tabla-corte">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Sección de Finanzas -->
+        <section id="finanzas" class="section">
+            <h2>Finanzas</h2>
+            <div class="card">
+                <h3>Resumen Financiero</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-ingresos">$0.00</div>
+                        <div class="stat-label">Ingresos Totales</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-pendiente">$0.00</div>
+                        <div class="stat-label">Pendiente por Cobrar</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-gastos-refacciones">$0.00</div>
+                        <div class="stat-label">Gastos en Refacciones</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="ganancia-neta-total">$0.00</div>
+                        <div class="stat-label">Ganancia Neta Total</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-cotizaciones-fin">0</div>
+                        <div class="stat-label">Cotizaciones Realizadas</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-reparaciones-fin">0</div>
+                        <div class="stat-label">Reparaciones Completadas</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Historial de Transacciones</h3>
+                <table id="tabla-finanzas">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Concepto</th>
+                            <th>Monto</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los datos se llenarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Variables globales para almacenar datos
+        let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+        let cotizaciones = JSON.parse(localStorage.getItem('cotizaciones')) || [];
+        let reparaciones = JSON.parse(localStorage.getItem('reparaciones')) || [];
+        let refacciones = JSON.parse(localStorage.getItem('refacciones')) || [];
+        
+        // Elementos del DOM
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section');
+        
+        // Función para cambiar entre secciones
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetSection = link.getAttribute('data-section');
+                
+                // Actualizar navegación activa
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Mostrar sección correspondiente
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === targetSection) {
+                        section.classList.add('active');
+                    }
+                });
+                
+                // Actualizar datos si es necesario
+                if (targetSection === 'cotizaciones' || targetSection === 'reparaciones') {
+                    actualizarSelectClientes();
+                }
+            });
+        });
+        
+        // Función para mostrar notificaciones
+        function mostrarNotificacion(mensaje, tipo) {
+            const notification = document.getElementById('notification');
+            notification.textContent = mensaje;
+            notification.className = `notification ${tipo} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Función para guardar datos en localStorage
+        function guardarDatos() {
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            localStorage.setItem('cotizaciones', JSON.stringify(cotizaciones));
+            localStorage.setItem('reparaciones', JSON.stringify(reparaciones));
+            localStorage.setItem('refacciones', JSON.stringify(refacciones));
+        }
+        
+        // ========== SECCIÓN CLIENTES ==========
+        const formCliente = document.getElementById('form-cliente');
+        const tablaClientes = document.getElementById('tabla-clientes').querySelector('tbody');
+        
+        // Manejar envío del formulario de clientes
+        formCliente.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombre-cliente').value;
+            const telefono = document.getElementById('telefono-cliente').value;
+            
+            const nuevoCliente = {
+                id: Date.now(),
+                nombre,
+                telefono
+            };
+            
+            clientes.push(nuevoCliente);
+            guardarDatos();
+            mostrarClientes();
+            formCliente.reset();
+            
+            mostrarNotificacion('Cliente registrado exitosamente', 'success');
+        });
+        
+        // Mostrar clientes en la tabla
+        function mostrarClientes() {
+            tablaClientes.innerHTML = '';
+            
+            clientes.forEach(cliente => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${cliente.id}</td>
+                    <td>${cliente.nombre}</td>
+                    <td>${cliente.telefono}</td>
+                    <td class="actions">
+                        <button class="btn-editar" data-id="${cliente.id}">Editar</button>
+                        <button class="btn-eliminar btn-danger" data-id="${cliente.id}">Eliminar</button>
+                    </td>
+                `;
+                tablaClientes.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones de editar y eliminar
+            document.querySelectorAll('.btn-editar').forEach(btn => {
+                btn.addEventListener('click', () => editarCliente(btn.getAttribute('data-id')));
+            });
+            
+            document.querySelectorAll('.btn-eliminar').forEach(btn => {
+                btn.addEventListener('click', () => eliminarCliente(btn.getAttribute('data-id')));
+            });
+        }
+        
+        // Editar cliente
+        function editarCliente(id) {
+            const cliente = clientes.find(c => c.id == id);
+            
+            if (cliente) {
+                document.getElementById('nombre-cliente').value = cliente.nombre;
+                document.getElementById('telefono-cliente').value = cliente.telefono;
+                
+                // Cambiar el texto del botón a "Actualizar"
+                const btnSubmit = formCliente.querySelector('button[type="submit"]');
+                btnSubmit.textContent = 'Actualizar Cliente';
+                
+                // Guardar el ID del cliente que se está editando
+                formCliente.dataset.editingId = id;
+                
+                // Cambiar el evento del formulario para actualizar en lugar de agregar
+                formCliente.onsubmit = (e) => {
+                    e.preventDefault();
+                    
+                    const nombre = document.getElementById('nombre-cliente').value;
+                    const telefono = document.getElementById('telefono-cliente').value;
+                    
+                    const index = clientes.findIndex(c => c.id == id);
+                    if (index !== -1) {
+                        clientes[index] = { id: parseInt(id), nombre, telefono };
+                        guardarDatos();
+                        mostrarClientes();
+                        formCliente.reset();
+                        
+                        // Restaurar el formulario a su estado original
+                        btnSubmit.textContent = 'Registrar Cliente';
+                        delete formCliente.dataset.editingId;
+                        formCliente.onsubmit = null;
+                        
+                        mostrarNotificacion('Cliente actualizado exitosamente', 'success');
+                    }
+                };
+            }
+        }
+        
+        // Eliminar cliente
+        function eliminarCliente(id) {
+            if (confirm('¿Está seguro de que desea eliminar este cliente?')) {
+                clientes = clientes.filter(c => c.id != id);
+                guardarDatos();
+                mostrarClientes();
+                mostrarNotificacion('Cliente eliminado exitosamente', 'success');
+            }
+        }
+        
+        // ========== SECCIÓN COTIZACIONES ==========
+        const formCotizacion = document.getElementById('form-cotizacion');
+        const tablaCotizaciones = document.getElementById('tabla-cotizaciones').querySelector('tbody');
+        const selectClienteCotizacion = document.getElementById('cliente-cotizacion');
+        
+        // Actualizar select de clientes
+        function actualizarSelectClientes() {
+            selectClienteCotizacion.innerHTML = '<option value="">Seleccione un cliente</option>';
+            const selectClienteReparacion = document.getElementById('cliente-reparacion');
+            selectClienteReparacion.innerHTML = '<option value="">Seleccione un cliente</option>';
+            
+            clientes.forEach(cliente => {
+                const option1 = document.createElement('option');
+                option1.value = cliente.id;
+                option1.textContent = cliente.nombre;
+                selectClienteCotizacion.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = cliente.id;
+                option2.textContent = cliente.nombre;
+                selectClienteReparacion.appendChild(option2);
+            });
+        }
+        
+        // Manejar envío del formulario de cotizaciones
+        formCotizacion.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const clienteId = document.getElementById('cliente-cotizacion').value;
+            const fecha = document.getElementById('fecha-cotizacion').value;
+            const tipoAparato = document.getElementById('tipo-aparato').value;
+            const precio = parseFloat(document.getElementById('precio-cotizacion').value);
+            const autorizacion = document.getElementById('autorizacion').value;
+            
+            const cliente = clientes.find(c => c.id == clienteId);
+            
+            const nuevaCotizacion = {
+                id: Date.now(),
+                clienteId,
+                clienteNombre: cliente.nombre,
+                fecha,
+                tipoAparato,
+                precio,
+                autorizacion
+            };
+            
+            cotizaciones.push(nuevaCotizacion);
+            guardarDatos();
+            mostrarCotizaciones();
+            formCotizacion.reset();
+            
+            mostrarNotificacion('Cotización guardada exitosamente', 'success');
+        });
+        
+        // Mostrar cotizaciones en la tabla
+        function mostrarCotizaciones() {
+            tablaCotizaciones.innerHTML = '';
+            
+            cotizaciones.forEach(cotizacion => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${cotizacion.id}</td>
+                    <td>${cotizacion.clienteNombre}</td>
+                    <td>${cotizacion.fecha}</td>
+                    <td>${cotizacion.tipoAparato}</td>
+                    <td>$${cotizacion.precio.toFixed(2)}</td>
+                    <td>${cotizacion.autorizacion === 'si' ? 'Sí' : 'No'}</td>
+                    <td class="actions">
+                        <button class="btn-editar-cotizacion" data-id="${cotizacion.id}">Editar</button>
+                        <button class="btn-eliminar-cotizacion btn-danger" data-id="${cotizacion.id}">Eliminar</button>
+                    </td>
+                `;
+                tablaCotizaciones.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones de editar y eliminar
+            document.querySelectorAll('.btn-editar-cotizacion').forEach(btn => {
+                btn.addEventListener('click', () => editarCotizacion(btn.getAttribute('data-id')));
+            });
+            
+            document.querySelectorAll('.btn-eliminar-cotizacion').forEach(btn => {
+                btn.addEventListener('click', () => eliminarCotizacion(btn.getAttribute('data-id')));
+            });
+        }
+        
+        // Editar cotización
+        function editarCotizacion(id) {
+            const cotizacion = cotizaciones.find(c => c.id == id);
+            
+            if (cotizacion) {
+                document.getElementById('cliente-cotizacion').value = cotizacion.clienteId;
+                document.getElementById('fecha-cotizacion').value = cotizacion.fecha;
+                document.getElementById('tipo-aparato').value = cotizacion.tipoAparato;
+                document.getElementById('precio-cotizacion').value = cotizacion.precio;
+                document.getElementById('autorizacion').value = cotizacion.autorizacion;
+                
+                // Cambiar el texto del botón a "Actualizar"
+                const btnSubmit = formCotizacion.querySelector('button[type="submit"]');
+                btnSubmit.textContent = 'Actualizar Cotización';
+                
+                // Guardar el ID de la cotización que se está editando
+                formCotizacion.dataset.editingId = id;
+                
+                // Cambiar el evento del formulario para actualizar en lugar de agregar
+                formCotizacion.onsubmit = (e) => {
+                    e.preventDefault();
+                    
+                    const clienteId = document.getElementById('cliente-cotizacion').value;
+                    const fecha = document.getElementById('fecha-cotizacion').value;
+                    const tipoAparato = document.getElementById('tipo-aparato').value;
+                    const precio = parseFloat(document.getElementById('precio-cotizacion').value);
+                    const autorizacion = document.getElementById('autorizacion').value;
+                    
+                    const cliente = clientes.find(c => c.id == clienteId);
+                    
+                    const index = cotizaciones.findIndex(c => c.id == id);
+                    if (index !== -1) {
+                        cotizaciones[index] = { 
+                            id: parseInt(id), 
+                            clienteId, 
+                            clienteNombre: cliente.nombre,
+                            fecha, 
+                            tipoAparato, 
+                            precio, 
+                            autorizacion 
+                        };
+                        guardarDatos();
+                        mostrarCotizaciones();
+                        formCotizacion.reset();
+                        
+                        // Restaurar el formulario a su estado original
+                        btnSubmit.textContent = 'Guardar Cotización';
+                        delete formCotizacion.dataset.editingId;
+                        formCotizacion.onsubmit = null;
+                        
+                        mostrarNotificacion('Cotización actualizada exitosamente', 'success');
+                    }
+                };
+            }
+        }
+        
+        // Eliminar cotización
+        function eliminarCotizacion(id) {
+            if (confirm('¿Está seguro de que desea eliminar esta cotización?')) {
+                cotizaciones = cotizaciones.filter(c => c.id != id);
+                guardarDatos();
+                mostrarCotizaciones();
+                mostrarNotificacion('Cotización eliminada exitosamente', 'success');
+            }
+        }
+        
+        // ========== SECCIÓN REPARACIONES ==========
+        const formReparacion = document.getElementById('form-reparacion');
+        const tablaReparaciones = document.getElementById('tabla-reparaciones').querySelector('tbody');
+        const montoTotalInput = document.getElementById('monto-total');
+        const anticipoInput = document.getElementById('anticipo');
+        const restanteInput = document.getElementById('restante');
+        const btnAgregarRefaccion = document.getElementById('agregar-refaccion');
+        const listaRefacciones = document.getElementById('lista-refacciones');
+        
+        // Variables para almacenar refacciones temporales
+        let refaccionesTemporales = [];
+        
+        // Calcular restante por pagar
+        function calcularRestante() {
+            const montoTotal = parseFloat(montoTotalInput.value) || 0;
+            const anticipo = parseFloat(anticipoInput.value) || 0;
+            const restante = montoTotal - anticipo;
+            restanteInput.value = restante.toFixed(2);
+        }
+        
+        montoTotalInput.addEventListener('input', calcularRestante);
+        anticipoInput.addEventListener('input', calcularRestante);
+        
+        // Agregar refacción a la lista temporal
+        btnAgregarRefaccion.addEventListener('click', () => {
+            const nombre = document.getElementById('nombre-refaccion').value;
+            const costo = parseFloat(document.getElementById('costo-refaccion').value) || 0;
+            
+            if (nombre && costo > 0) {
+                const refaccion = {
+                    id: Date.now(),
+                    nombre,
+                    costo
+                };
+                
+                refaccionesTemporales.push(refaccion);
+                actualizarListaRefacciones();
+                
+                // Limpiar campos
+                document.getElementById('nombre-refaccion').value = '';
+                document.getElementById('costo-refaccion').value = '';
+                
+                mostrarNotificacion('Refacción agregada', 'success');
+            } else {
+                mostrarNotificacion('Por favor, complete todos los campos de la refacción', 'error');
+            }
+        });
+        
+        // Actualizar lista de refacciones en la interfaz
+        function actualizarListaRefacciones() {
+            listaRefacciones.innerHTML = '';
+            
+            refaccionesTemporales.forEach(refaccion => {
+                const item = document.createElement('div');
+                item.className = 'refaccion-lista-item';
+                item.innerHTML = `
+                    <span>${refaccion.nombre} - $${refaccion.costo.toFixed(2)}</span>
+                    <button type="button" class="btn-eliminar-refaccion btn-danger" data-id="${refaccion.id}">Eliminar</button>
+                `;
+                listaRefacciones.appendChild(item);
+            });
+            
+            // Agregar event listeners a los botones de eliminar
+            document.querySelectorAll('.btn-eliminar-refaccion').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    refaccionesTemporales = refaccionesTemporales.filter(r => r.id != id);
+                    actualizarListaRefacciones();
+                });
+            });
+        }
+        
+        // Manejar envío del formulario de reparaciones
+        formReparacion.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const clienteId = document.getElementById('cliente-reparacion').value;
+            const fechaEntrada = document.getElementById('fecha-entrada-reparacion').value;
+            const fechaEntrega = document.getElementById('fecha-entrega-reparacion').value;
+            const tipoAparato = document.getElementById('tipo-aparato-reparacion').value;
+            const falla = document.getElementById('falla-aparato').value;
+            const solucion = document.getElementById('solucion-aparato').value;
+            const status = document.getElementById('status-reparacion').value;
+            const garantia = parseInt(document.getElementById('garantia').value) || 0;
+            const montoTotal = parseFloat(document.getElementById('monto-total').value);
+            const anticipo = parseFloat(document.getElementById('anticipo').value);
+            const restante = parseFloat(document.getElementById('restante').value);
+            
+            const cliente = clientes.find(c => c.id == clienteId);
+            
+            const nuevaReparacion = {
+                id: Date.now(),
+                clienteId,
+                clienteNombre: cliente.nombre,
+                fechaEntrada,
+                fechaEntrega,
+                tipoAparato,
+                falla,
+                solucion,
+                status,
+                garantia,
+                montoTotal,
+                anticipo,
+                restante,
+                refacciones: [...refaccionesTemporales]
+            };
+            
+            reparaciones.push(nuevaReparacion);
+            
+            // Guardar refacciones por separado para el control de gastos
+            refaccionesTemporales.forEach(refaccion => {
+                refacciones.push({
+                    ...refaccion,
+                    reparacionId: nuevaReparacion.id,
+                    fecha: fechaEntrada
+                });
+            });
+            
+            guardarDatos();
+            mostrarReparaciones();
+            formReparacion.reset();
+            calcularRestante();
+            refaccionesTemporales = [];
+            actualizarListaRefacciones();
+            
+            mostrarNotificacion('Reparación guardada exitosamente', 'success');
+        });
+        
+        // Mostrar reparaciones en la tabla
+        function mostrarReparaciones() {
+            tablaReparaciones.innerHTML = '';
+            
+            reparaciones.forEach(reparacion => {
+                const statusClass = `status-${reparacion.status.replace(' ', '-')}`;
+                
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${reparacion.id}</td>
+                    <td>${reparacion.clienteNombre}</td>
+                    <td>${reparacion.tipoAparato}</td>
+                    <td>${reparacion.fechaEntrada}</td>
+                    <td>${reparacion.fechaEntrega || 'N/A'}</td>
+                    <td><span class="status ${statusClass}">${reparacion.status}</span></td>
+                    <td>${reparacion.garantia} días</td>
+                    <td>$${reparacion.montoTotal.toFixed(2)}</td>
+                    <td>$${reparacion.anticipo.toFixed(2)}</td>
+                    <td>$${reparacion.restante.toFixed(2)}</td>
+                    <td class="actions">
+                        <button class="btn-editar-reparacion" data-id="${reparacion.id}">Editar</button>
+                        <button class="btn-eliminar-reparacion btn-danger" data-id="${reparacion.id}">Eliminar</button>
+                    </td>
+                `;
+                tablaReparaciones.appendChild(fila);
+            });
+            
+            // Agregar event listeners a los botones de editar y eliminar
+            document.querySelectorAll('.btn-editar-reparacion').forEach(btn => {
+                btn.addEventListener('click', () => editarReparacion(btn.getAttribute('data-id')));
+            });
+            
+            document.querySelectorAll('.btn-eliminar-reparacion').forEach(btn => {
+                btn.addEventListener('click', () => eliminarReparacion(btn.getAttribute('data-id')));
+            });
+        }
+        
+        // Editar reparación
+        function editarReparacion(id) {
+            const reparacion = reparaciones.find(r => r.id == id);
+            
+            if (reparacion) {
+                document.getElementById('cliente-reparacion').value = reparacion.clienteId;
+                document.getElementById('fecha-entrada-reparacion').value = reparacion.fechaEntrada;
+                document.getElementById('fecha-entrega-reparacion').value = reparacion.fechaEntrega;
+                document.getElementById('tipo-aparato-reparacion').value = reparacion.tipoAparato;
+                document.getElementById('falla-aparato').value = reparacion.falla;
+                document.getElementById('solucion-aparato').value = reparacion.solucion;
+                document.getElementById('status-reparacion').value = reparacion.status;
+                document.getElementById('garantia').value = reparacion.garantia;
+                document.getElementById('monto-total').value = reparacion.montoTotal;
+                document.getElementById('anticipo').value = reparacion.anticipo;
+                calcularRestante();
+                
+                // Cargar refacciones existentes
+                refaccionesTemporales = [...reparacion.refacciones];
+                actualizarListaRefacciones();
+                
+                // Cambiar el texto del botón a "Actualizar"
+                const btnSubmit = formReparacion.querySelector('button[type="submit"]');
+                btnSubmit.textContent = 'Actualizar Reparación';
+                
+                // Guardar el ID de la reparación que se está editando
+                formReparacion.dataset.editingId = id;
+                
+                // Cambiar el evento del formulario para actualizar en lugar de agregar
+                formReparacion.onsubmit = (e) => {
+                    e.preventDefault();
+                    
+                    const clienteId = document.getElementById('cliente-reparacion').value;
+                    const fechaEntrada = document.getElementById('fecha-entrada-reparacion').value;
+                    const fechaEntrega = document.getElementById('fecha-entrega-reparacion').value;
+                    const tipoAparato = document.getElementById('tipo-aparato-reparacion').value;
+                    const falla = document.getElementById('falla-aparato').value;
+                    const solucion = document.getElementById('solucion-aparato').value;
+                    const status = document.getElementById('status-reparacion').value;
+                    const garantia = parseInt(document.getElementById('garantia').value) || 0;
+                    const montoTotal = parseFloat(document.getElementById('monto-total').value);
+                    const anticipo = parseFloat(document.getElementById('anticipo').value);
+                    const restante = parseFloat(document.getElementById('restante').value);
+                    
+                    const cliente = clientes.find(c => c.id == clienteId);
+                    
+                    const index = reparaciones.findIndex(r => r.id == id);
+                    if (index !== -1) {
+                        reparaciones[index] = { 
+                            id: parseInt(id), 
+                            clienteId,
+                            clienteNombre: cliente.nombre,
+                            fechaEntrada, 
+                            fechaEntrega, 
+                            tipoAparato,
+                            falla,
+                            solucion,
+                            status, 
+                            garantia, 
+                            montoTotal, 
+                            anticipo, 
+                            restante,
+                            refacciones: [...refaccionesTemporales]
+                        };
+                        
+                        // Actualizar refacciones en el almacenamiento separado
+                        refacciones = refacciones.filter(r => r.reparacionId != id);
+                        refaccionesTemporales.forEach(refaccion => {
+                            refacciones.push({
+                                ...refaccion,
+                                reparacionId: id,
+                                fecha: fechaEntrada
+                            });
+                        });
+                        
+                        guardarDatos();
+                        mostrarReparaciones();
+                        formReparacion.reset();
+                        calcularRestante();
+                        refaccionesTemporales = [];
+                        actualizarListaRefacciones();
+                        
+                        // Restaurar el formulario a su estado original
+                        btnSubmit.textContent = 'Guardar Reparación';
+                        delete formReparacion.dataset.editingId;
+                        formReparacion.onsubmit = null;
+                        
+                        mostrarNotificacion('Reparación actualizada exitosamente', 'success');
+                    }
+                };
+            }
+        }
+        
+        // Eliminar reparación
+        function eliminarReparacion(id) {
+            if (confirm('¿Está seguro de que desea eliminar esta reparación?')) {
+                reparaciones = reparaciones.filter(r => r.id != id);
+                refacciones = refacciones.filter(r => r.reparacionId != id);
+                guardarDatos();
+                mostrarReparaciones();
+                mostrarNotificacion('Reparación eliminada exitosamente', 'success');
+            }
+        }
+        
+        // ========== SECCIÓN CORTE DE CAJA ==========
+        const btnGenerarCorte = document.getElementById('generar-corte');
+        const btnDescargarExcel = document.getElementById('descargar-excel');
+        const tablaCorte = document.getElementById('tabla-corte').querySelector('tbody');
+        
+        // Generar corte de caja
+        btnGenerarCorte.addEventListener('click', () => {
+            const fechaCorte = document.getElementById('fecha-corte').value || new Date().toISOString().split('T')[0];
+            
+            // Filtrar cotizaciones y reparaciones por fecha
+            const cotizacionesDelDia = cotizaciones.filter(c => c.fecha === fechaCorte);
+            const reparacionesDelDia = reparaciones.filter(r => r.fechaEntrada === fechaCorte);
+            const refaccionesDelDia = refacciones.filter(r => r.fecha === fechaCorte);
+            
+            // Actualizar estadísticas
+            document.getElementById('total-cotizaciones').textContent = cotizacionesDelDia.length;
+            document.getElementById('total-reparaciones').textContent = reparacionesDelDia.length;
+            
+            let ingresosTotales = 0;
+            let ingresosAnticipos = 0;
+            let gastosRefacciones = 0;
+            
+            // Calcular ingresos
+            cotizacionesDelDia.forEach(c => {
+                ingresosTotales += c.precio;
+            });
+            
+            reparacionesDelDia.forEach(r => {
+                ingresosTotales += r.montoTotal;
+                ingresosAnticipos += r.anticipo;
+            });
+            
+            // Calcular gastos en refacciones
+            refaccionesDelDia.forEach(r => {
+                gastosRefacciones += r.costo;
+            });
+            
+            const gananciaNeta = ingresosTotales - gastosRefacciones;
+            
+            document.getElementById('ingresos-totales').textContent = `$${ingresosTotales.toFixed(2)}`;
+            document.getElementById('ingresos-anticipos').textContent = `$${ingresosAnticipos.toFixed(2)}`;
+            document.getElementById('gastos-refacciones').textContent = `$${gastosRefacciones.toFixed(2)}`;
+            document.getElementById('ganancia-neta').textContent = `$${gananciaNeta.toFixed(2)}`;
+            
+            // Mostrar transacciones en la tabla
+            tablaCorte.innerHTML = '';
+            
+            cotizacionesDelDia.forEach(cotizacion => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${cotizacion.id}</td>
+                    <td>${cotizacion.clienteNombre}</td>
+                    <td>Cotización - ${cotizacion.tipoAparato}</td>
+                    <td>$${cotizacion.precio.toFixed(2)}</td>
+                    <td>${cotizacion.fecha}</td>
+                `;
+                tablaCorte.appendChild(fila);
+            });
+            
+            reparacionesDelDia.forEach(reparacion => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${reparacion.id}</td>
+                    <td>${reparacion.clienteNombre}</td>
+                    <td>Reparación - ${reparacion.tipoAparato}</td>
+                    <td>$${reparacion.montoTotal.toFixed(2)}</td>
+                    <td>${reparacion.fechaEntrada}</td>
+                `;
+                tablaCorte.appendChild(fila);
+            });
+            
+            refaccionesDelDia.forEach(refaccion => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${refaccion.id}</td>
+                    <td>N/A</td>
+                    <td>Refacción - ${refaccion.nombre}</td>
+                    <td>-$${refaccion.costo.toFixed(2)}</td>
+                    <td>${refaccion.fecha}</td>
+                `;
+                tablaCorte.appendChild(fila);
+            });
+        });
+        
+        // Descargar en Excel (simulación)
+        btnDescargarExcel.addEventListener('click', () => {
+            // En una implementación real, aquí se generaría un archivo Excel
+            // Por ahora, solo mostraremos una notificación
+            mostrarNotificacion('Funcionalidad de descarga en Excel simulada', 'success');
+        });
+        
+        // ========== SECCIÓN FINANZAS ==========
+        const tablaFinanzas = document.getElementById('tabla-finanzas').querySelector('tbody');
+        
+        // Actualizar sección de finanzas
+        function actualizarFinanzas() {
+            // Calcular totales
+            let totalIngresos = 0;
+            let totalPendiente = 0;
+            let totalGastosRefacciones = 0;
+            
+            cotizaciones.forEach(c => {
+                totalIngresos += c.precio;
+            });
+            
+            reparaciones.forEach(r => {
+                totalIngresos += r.montoTotal;
+                totalPendiente += r.restante;
+            });
+            
+            refacciones.forEach(r => {
+                totalGastosRefacciones += r.costo;
+            });
+            
+            const gananciaNetaTotal = totalIngresos - totalGastosRefacciones;
+            
+            // Actualizar estadísticas
+            document.getElementById('total-ingresos').textContent = `$${totalIngresos.toFixed(2)}`;
+            document.getElementById('total-pendiente').textContent = `$${totalPendiente.toFixed(2)}`;
+            document.getElementById('total-gastos-refacciones').textContent = `$${totalGastosRefacciones.toFixed(2)}`;
+            document.getElementById('ganancia-neta-total').textContent = `$${gananciaNetaTotal.toFixed(2)}`;
+            document.getElementById('total-cotizaciones-fin').textContent = cotizaciones.length;
+            document.getElementById('total-reparaciones-fin').textContent = reparaciones.length;
+            
+            // Mostrar historial de transacciones
+            tablaFinanzas.innerHTML = '';
+            
+            // Combinar cotizaciones, reparaciones y refacciones
+            const todasTransacciones = [];
+            
+            cotizaciones.forEach(c => {
+                todasTransacciones.push({
+                    fecha: c.fecha,
+                    cliente: c.clienteNombre,
+                    concepto: `Cotización - ${c.tipoAparato}`,
+                    monto: c.precio,
+                    tipo: 'Ingreso'
+                });
+            });
+            
+            reparaciones.forEach(r => {
+                todasTransacciones.push({
+                    fecha: r.fechaEntrada,
+                    cliente: r.clienteNombre,
+                    concepto: `Reparación - ${r.tipoAparato}`,
+                    monto: r.montoTotal,
+                    tipo: 'Ingreso'
+                });
+            });
+            
+            refacciones.forEach(r => {
+                todasTransacciones.push({
+                    fecha: r.fecha,
+                    cliente: 'N/A',
+                    concepto: `Refacción - ${r.nombre}`,
+                    monto: -r.costo,
+                    tipo: 'Gasto'
+                });
+            });
+            
+            // Ordenar por fecha (más reciente primero)
+            todasTransacciones.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            // Mostrar en la tabla
+            todasTransacciones.forEach(transaccion => {
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${transaccion.fecha}</td>
+                    <td>${transaccion.cliente}</td>
+                    <td>${transaccion.concepto}</td>
+                    <td>${transaccion.monto >= 0 ? '$' : '-$'}${Math.abs(transaccion.monto).toFixed(2)}</td>
+                    <td>${transaccion.tipo}</td>
+                `;
+                tablaFinanzas.appendChild(fila);
+            });
+        }
+        
+        // Inicializar la aplicación
+        function inicializar() {
+            mostrarClientes();
+            actualizarSelectClientes();
+            mostrarCotizaciones();
+            mostrarReparaciones();
+            actualizarFinanzas();
+            
+            // Establecer fecha actual por defecto en los formularios
+            const fechaActual = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha-cotizacion').value = fechaActual;
+            document.getElementById('fecha-entrada-reparacion').value = fechaActual;
+            document.getElementById('fecha-corte').value = fechaActual;
+        }
+        
+        // Ejecutar inicialización cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+</html>
